@@ -40,18 +40,17 @@ representing the versions of the Harmony services tested.
 ### Tagging a new test image version with its computed tag
 
 Test images are normally tagged automatically after a service deployment. To
-tag a new test image yourself, wait until your `version.txt` bump is merged to
-`main` and the new image is published to GHCR. Then trigger the workflow
-manually with the new version, once for each environment. The workflow runs the
+tag a new test image yourself, wait until your changes are merged to `main` and
+the new image is published to GHCR. Then trigger the workflow manually with the
+new version, (for each environment you wish to tag). The workflow runs the
 tests against that image and, if they pass, applies the computed tag:
 
 1. In the [GitHub Actions tab](https://github.com/nasa/harmony-regression-tests/actions),
    select the "Run Jupyter notebook based test suite" workflow.
 1. Click the "Run workflow" dropdown.
 1. Choose the Harmony environment (`uat` or `prod`) and the service name
-   (e.g. `sambah`), and enter the new version (e.g. `1.2.0`) as the Docker
-   image tag.
-1. Click "Run workflow". Repeat for the other environment.
+   (e.g. `sambah`), and enter the `latest` as the Docker image tag.
+1. Click "Run workflow". Repeat for the other environment as needed.
 
 Alternatively, with the [GitHub CLI](https://cli.github.com/) installed:
 
