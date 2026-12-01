@@ -39,9 +39,11 @@ representing the versions of the Harmony services tested.
 
 ### Tagging a new test image version with its computed tag
 
-After a `version.txt` bump is merged to `main` and the new image has been
-published to GHCR, you can run it and apply the computed tag in one step by
-manually triggering the workflow with the new version, once per environment:
+Test images are normally tagged automatically after a service deployment. To
+tag a new test image yourself, wait until your `version.txt` bump is merged to
+`main` and the new image is published to GHCR. Then trigger the workflow
+manually with the new version, once for each environment. The workflow runs the
+tests against that image and, if they pass, applies the computed tag:
 
 1. In the [GitHub Actions tab](https://github.com/nasa/harmony-regression-tests/actions),
    select the "Run Jupyter notebook based test suite" workflow.
