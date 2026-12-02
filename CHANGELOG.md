@@ -11,6 +11,11 @@ to document pull requests to this repository.
 
 - Updated the README to document choosing the test image and test image tagging.
 
+## 2026-12-01 ([#350](https://github.com/nasa/harmony-regression-tests/pull/350))
+
+### Changed
+
+- Updated the sambah reference hashes for changes introduced by updates in l2ss-py 3.4.0.
 
 ## 2026-11-27 ([#348](https://github.com/nasa/harmony-regression-tests/pull/348))
 
