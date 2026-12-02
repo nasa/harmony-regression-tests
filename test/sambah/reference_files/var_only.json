@@ -1,8 +1,10 @@
 {
   "/": "dd59b62df5c57f8af599fac1ea603e606be66aac377abfe738609338be4e347b",
-  "/geolocation": "46106d7f531b1d5623123c3d60b962d07629dd6966529aaad01b0c90d011030d",
+  "/geolocation": "a9fcc50dd2a52c9e18b99ed7e1afe7932736c91f9293f0df84189a7ff01cb50b",
   "/geolocation/latitude": "7dec7a65fe571f8ebd08701f06a60b93c3aabcb06704be24cd5f8adcae62d425",
+  "/geolocation/latitude_bounds": "b6f87baccbb510ada3d46df520e54a7d2ac5251a281a77eece11654db5c782c8",
   "/geolocation/longitude": "39cad327faa12ddbdfd8c003b8bc315e2714bb13648d597b03400d9264554e13",
+  "/geolocation/longitude_bounds": "de9c817ade358e9846d7ee1063177300be7fbb71381a71805dcb2fb5345cdc9f",
   "/geolocation/time": "50b0d1ec4afcdefe4f5303f91eab8732a844bbc1cf606b5db3480d44d6ba07c0",
   "/mirror_step": "623ac1f43960ac014caebcb2bc1f7e7f4ef61c28082ec6108678a3ae1fe3d233",
   "/product": "46106d7f531b1d5623123c3d60b962d07629dd6966529aaad01b0c90d011030d",
