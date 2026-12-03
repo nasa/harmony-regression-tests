@@ -5,11 +5,67 @@ versioning. Rather than a static releases, this repository contains of a number
 of regression tests that are each semi-independent. This CHANGELOG file should be used
 to document pull requests to this repository.
 
+## 2026-12-01 ([#349](https://github.com/nasa/harmony-regression-tests/pull/349))
+
+### Changed
+
+- Updated the README to document choosing the test image and test image tagging.
+
+## 2026-12-01 ([#350](https://github.com/nasa/harmony-regression-tests/pull/350))
+
+### Changed
+
+- Updated the sambah reference hashes for changes introduced by updates in l2ss-py 3.4.0.
+
+## 2026-11-27 ([#348](https://github.com/nasa/harmony-regression-tests/pull/348))
+
+### Added
+
+- Add `test/notebook_report.py` to generate per-test results (`junit.xml`,
+  `test_results.json` and `summary.md`) from each executed notebook. Code cells
+  tagged `test` are reported as individual tests. Optional `raises-exception` tag
+  can be added to allow continued test suite execution after the current cell fails.
+- Submit per-test results to ASTRA, when available.
+- Add per-test results to the GitHub Actions job summary, and upload
+  `junit.xml` and `test_results.json` with the notebook artifact.
+
+### Changed
+
+- harmony-regression (v0.2.3)
+  - Tagged the test cells with `test` and `raises-exception`, as an example of
+    per-test reporting, so that all harmony-regression tests run, and are
+    reported individually, even if one of them fails. Tests that only run in
+    non-production environments now print a skip message in production, and
+    the single-variable sync requests have their own headings so that they are
+    reported as separate tests.
+
+## 2026-11-19 ([#343](https://github.com/nasa/harmony-regression-tests/pull/343))
+
+### Changed
+
+- Adds nbstripout to pre-commit config to prevent cell output from being committed to the repository.
+  - Cleans metadata and outputs from harmony-regression, hga, hybig, and sambah (patched versions)
+- Updates HOSS regression tests with Ruff timezone changes.
+
+## 2026-11-17 ([#346](https://github.com/nasa/harmony-regression-tests/pull/346))
+
+### Added
+
+- Registered the `satellite-in-situ-matchup` regression tests for the
+  Satellite–In Situ Matchup Service (`make-matchup` on `/service-image-tag`).
+  Six observations are checked against reference CSVs: four on Earthdata
+  Archive MODIS Terra ocean color, PACE OCI and VIIRS SNPP ocean color, and
+  two on ORNL DAAC PRISM (BioSCape L2A and PACE-PAX L1B). A request without a
+  bounding box must be refused with HTTP 422. Configured for SIT and UAT.
+  Each job is labeled with its test (`sism-rtest-<reference file>`). All
+  requests are submitted before any is checked, so Harmony runs them in
+  parallel, and a failed test does not stop the others.
+
 ## 2026-11-19 ([#347](https://github.com/nasa/harmony-regression-tests/pull/347))
 
 ### Changed
 
-- Added regression test for Level 1 data. Level 1 data files are large and need to be subsetted to ensure the test runs in shorter timeframe. Added an additional test section with Level 1 request parameters for the harmony request.
+- Added CASPER regression test for Level 1 data. Level 1 data files are large and need to be subsetted to ensure the test runs in shorter timeframe. Added an additional test section with Level 1 request parameters for the harmony request.
 
 ## 2026-11-11 ([#345](https://github.com/nasa/harmony-regression-tests/pull/345))
 
@@ -17,7 +73,7 @@ to document pull requests to this repository.
 
 - Updated CASPER test reference files for CASPER updates
 - Updated CASPER notebook filename creation
--
+
 ## 2026-11-16 ([#340](https://github.com/nasa/harmony-regression-tests/pull/340))
 
 ### Changed

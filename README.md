@@ -25,10 +25,11 @@ locally in the browser against a single service regression test.
 
 Each test suite can be individually invoked via a GitHub workflow. Navigate to
 the [GitHub Actions tab](https://github.com/nasa/harmony-regression-tests/actions)
-for this repository. Then select the "Run test suite" workflow from the lefthand
-menu. On the right hand side, click the "Run workflow" dropdown, and select the
-correct Docker image and Harmony environment. That should manually trigger the
-workflow.
+for this repository. Then select the "Run Jupyter notebook based test suite"
+workflow from the lefthand menu. On the right hand side, click the "Run
+workflow" dropdown, and select the Harmony environment, the service name, and
+optionally a Docker image tag (default `latest`). That should manually trigger
+the workflow.
 
 The regression test GitHub actions can also be invoked through different event types
 after a Harmony service is successfully deployed in Harmony or after a new version of
@@ -36,8 +37,37 @@ the Harmony server is deployed. For each test suite that completes successfully,
 workflow automatically tags the test suite image version with the computed tag
 representing the versions of the Harmony services tested.
 
-Note: Only the `latest` tag of the regression docker image will be used to run the
-Jupyter notebook tests.
+### Tagging a new test image version with its computed tag
+
+Test images are normally tagged automatically after a service deployment. To
+tag a new test image yourself, wait until your changes are merged to `main` and
+the new image is published to GHCR. Then trigger the workflow manually with the
+new version, (for each environment you wish to tag). The workflow runs the
+tests against that image and, if they pass, applies the computed tag:
+
+1. In the [GitHub Actions tab](https://github.com/nasa/harmony-regression-tests/actions),
+   select the "Run Jupyter notebook based test suite" workflow.
+1. Click the "Run workflow" dropdown.
+1. Choose the Harmony environment (`uat` or `prod`) and the service name
+   (e.g. `sambah`), and enter the `latest` as the Docker image tag.
+1. Click "Run workflow". Repeat for the other environment as needed.
+
+Alternatively, with the [GitHub CLI](https://cli.github.com/) installed:
+
+    $ gh workflow run notebook-test-suite.yml \
+        -f harmony-environment=uat -f service-name=sambah -f docker-image-tag=<new version>
+    $ gh workflow run notebook-test-suite.yml \
+        -f harmony-environment=prod -f service-name=sambah -f docker-image-tag=<new version>
+
+Notes:
+
+1. *The computed tag is only added if the tests pass in that environment.*
+1. *The computed tag only moves forward: an existing computed tag will not be
+   moved to an older semantic version.*
+1. *`service-name` is a Harmony service key, not a suite name. Every suite
+   mapped to that key in `config/services_tests_config_<env>.json` is run,
+   each using `regression-tests-<suite>:<docker-image-tag>`, so pick a key
+   that maps only to the suite whose image you are tagging.*
 
 ## Running the Tests Locally
 
@@ -81,6 +111,35 @@ be exported for authentication against earthdata login.*
 
 For more information on running a local Harmony instance, see the [Harmony
 README](https://github.com/nasa/harmony/blob/main/README.md).
+
+### Choosing the test image
+
+By default `run_notebooks.sh` runs `ghcr.io/nasa/regression-tests-<suite>:latest`.
+This can be changed in the following ways:
+
+* **Per-suite override:** set `REGRESSION_TESTS_<SUITE>_IMAGE` (suite name
+  upper-cased, `-` replaced by `_`) to a full image name, e.g.
+  `REGRESSION_TESTS_SAMBAH_IMAGE=ghcr.io/nasa/regression-tests-sambah:1.2.0`.
+* **`--use-versions`:** use the tag from the suite's `version.txt` (the
+  per-suite override still takes precedence).
+* **`--dynamic`:** compute the tag from the suite's `services_tested.txt` and
+  the service versions deployed in the target environment, and use that image
+  if it exists, falling back to the `version.txt` tag otherwise. Requires
+  `SECRET_HARMONY_TOKEN` (a bearer token for the target environment) and only
+  supports UAT and production. The per-suite override is ignored in this mode.
+
+To see the computed tag for a suite without running it:
+
+    $ SECRET_HARMONY_TOKEN=<token> ./script/compute-regression-image-tag.sh sambah uat
+    $ SECRET_HARMONY_TOKEN=<token> ./script/compute-regression-image-tag.sh sambah prod
+
+UAT and production use separate Earthdata Login systems, so each needs its own
+token. The printed tag may not exist in GHCR yet.
+
+To run different environments against different images, run the script once
+per environment with its own `HARMONY_HOST_URL` and override. If you run them
+concurrently, run each from a separate directory, since outputs are written to
+`./output` relative to the current directory.
 
 
 ### Test in a Browser:
@@ -262,7 +321,7 @@ file is updated. To do so, simply add a new target to the
 
 1. When a new version of any service covered by a test suite is deployed to Harmony, or when a test suite is updated and a new test image is built, the regression tests must be executed to ensure they pass successfully.
 
-    After a successful run, tag the regression test image in GitHub Container Registry (GHCR) using the computed regression test image tag for the target Harmony environment. Use the script `script/compute-regression-image-tag.sh` to generate and `add-ghcr-tag.sh` to apply this tag, enabling CI to automatically select the correct image.
+    After a successful run, tag the regression test image in GitHub Container Registry (GHCR) using the computed regression test image tag for the target Harmony environment, enabling CI to automatically select the correct image. Manually dispatching the test workflow with `docker-image-tag` does this for you (see [Tagging a new test image version with its computed tag](#tagging-a-new-test-image-version-with-its-computed-tag)).
 
     If no matching tagged image is found at runtime, the image specified in `version.txt` will be used as a fallback. Test suite maintainers will get email notifications when a computed regression test image tag is missing in a Harmony environment.
 
@@ -362,6 +421,50 @@ dependencies:
     - harmony-py
     - earthdata-hashdiff
 ```
+
+## Per-test results
+
+After papermill has run a notebook, `test/notebook_report.py` reads the
+executed notebook and reports each test in it individually. The following files
+are written next to `Results.ipynb` in `test/output/<suite>`:
+
+* `junit.xml` - a JUnit XML report, which can be read by most CI tools.
+* `test_results.json` - per-test results, submitted to ASTRA by `report.py`.
+* `summary.md` - a Markdown table, added to the GitHub Actions job summary.
+
+A summary is also printed at the end of each test suite's log:
+
+```
+harmony-regression test results: 8 passed, 1 failed
+  PASSED   Sample OGC Coverages Sync Request - Bounding Box and Temporal Subsetting with Reformatting
+  ...
+  FAILED   Cancel Async Requests - AssertionError: Job was not canceled properly.
+  PASSED   PODAAC L2 Subsetter (Sync)
+  PASSED   PODAAC L2 Subsetter (Async)
+  PASSED   harmony/download service
+```
+
+To report tests individually, tag each test cell in the notebook with both
+`test` and `raises-exception` (in Jupyter: View > Right Sidebar > Show Notebook
+Tools > Common Tools > Cell Tags):
+
+* `test` marks the cell as a test. The test is named after the nearest
+  preceding markdown heading.
+* `raises-exception` allows papermill to continue running the remaining tests
+  after a test fails. The test suite still fails if any test fails.
+
+Cells that are not tagged are treated as setup. Do not tag setup cells (imports,
+client creation, environment configuration) with `raises-exception`, so that a
+setup failure stops the notebook. The failing setup cell is reported as a
+failed test and the tests that were not run are reported as "not run".
+
+A test cell is reported as skipped if it completes without an error and prints
+a message containing "skip" or "not configured", e.g.,
+`print('Skipping - harmony/service-example is not configured for production.')`.
+
+Notebooks without any `test` tagged cells are reported as a single test, which
+is the previous behaviour. See `test/harmony-regression/HarmonyRegression.ipynb`
+for an example of a notebook with tagged test cells.
 
 ## Reference files
 
