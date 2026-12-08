@@ -462,6 +462,16 @@ A test cell is reported as skipped if it completes without an error and prints
 a message containing "skip" or "not configured", e.g.,
 `print('Skipping - harmony/service-example is not configured for production.')`.
 
+The test cells in all the test suites are tagged. When adding a test to a
+notebook, put it in its own cell under its own markdown heading, and tag the
+cell with `test` and `raises-exception`. A cell that loops over several test
+cases is reported as a single test, so to report each case individually,
+submit all the requests in a setup cell (so that Harmony runs them in
+parallel), and then check each job in its own test cell (see, e.g.,
+`test/hga/HGA_Regression.ipynb`). Each test cell should print a skip message
+when the test is not configured for the current environment, rather than
+printing nothing.
+
 Notebooks without any `test` tagged cells are reported as a single test, which
 is the previous behaviour. See `test/harmony-regression/HarmonyRegression.ipynb`
 for an example of a notebook with tagged test cells.
