@@ -81,10 +81,12 @@ def get_cell_result(cell: dict) -> dict:
     papermill_metadata = cell.get('metadata', {}).get('papermill', {})
     outputs = cell.get('outputs', [])
     errors = [output for output in outputs if output.get('output_type') == 'error']
-    stream_text = ''.join(
-        join_text(output.get('text', ''))
-        for output in outputs
-        if output.get('output_type') == 'stream'
+    stream_text = clean_text(
+        ''.join(
+            join_text(output.get('text', ''))
+            for output in outputs
+            if output.get('output_type') == 'stream'
+        )
     )
 
     result = {
@@ -105,11 +107,11 @@ def get_cell_result(cell: dict) -> dict:
         result['message'] = 'Not run: notebook execution stopped before this test.'
     elif SKIP_PATTERN.search(stream_text):
         result['status'] = SKIPPED
-        result['message'] = clean_text(stream_text.strip().splitlines()[-1])
+        result['message'] = stream_text.strip().splitlines()[-1]
     else:
         result['status'] = PASSED
 
-    result['output'] = clean_text(stream_text)
+    result['output'] = stream_text
     return result
 
 
