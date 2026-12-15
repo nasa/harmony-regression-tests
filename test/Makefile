@@ -97,7 +97,8 @@ opera-rtc-s1-browse-image: Dockerfile opera-rtc-s1-browse/environment.yaml
 
 nisar-py-image: Dockerfile nisar-py/environment.yaml
 	docker build -t ghcr.io/nasa/regression-tests-nisar-py:latest -f ./Dockerfile \
-	--build-arg notebook=nisar-py_Regression.ipynb --build-arg sub_dir=nisar-py .
+	--build-arg notebook=nisar-py_Regression.ipynb --build-arg sub_dir=nisar-py \
+	--build-arg shared_utils=true .
 
 casper-image: Dockerfile casper/environment.yaml
 	docker build -t ghcr.io/nasa/regression-tests-casper:latest -f ./Dockerfile \

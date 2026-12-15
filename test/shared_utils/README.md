@@ -63,6 +63,23 @@ from utilities import (
 print_success('yay! you imported the functions.')
 ```
 
+## Reporting test cases individually
+
+`case_runner.py` provides `run_test_cases`, which runs each test case in a
+regression test's configuration from a single notebook cell, and reports each
+test case as a separate test (see "Per-test results" in the top-level
+`README.md`). It only uses the Python standard library and IPython, so it does
+not add any requirements to a test suite.
+
+```python
+import sys
+
+sys.path.append('../shared_utils')
+from case_runner import run_test_cases
+
+run_test_cases(test_cases, run_test)
+```
+
 ## Adding shared utility routines
 
 If you find that your utilties are useful for other regression tests, it can be helpful to add them to the shared utils.  Routines that do not require specific python libraries beyond `harmony-py` can go into the main `utilities.py`. Routines that require specific python imports should be isolated to separate files so that libraries that don't use or need those libraries can continue to use the shared_utilities without having to add those packages to their python run environments.
