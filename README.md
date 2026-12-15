@@ -462,6 +462,43 @@ A test cell is reported as skipped if it completes without an error and prints
 a message containing "skip" or "not configured", e.g.,
 `print('Skipping - harmony/service-example is not configured for production.')`.
 
+The test cells in all the test suites are tagged. When adding a test to a
+notebook, put it in its own cell under its own markdown heading, and tag the
+cell with `test` and `raises-exception`. Each test cell should print a skip
+message when the test is not configured for the current environment, rather
+than printing nothing.
+
+A cell that loops over several test cases is reported as a single test. To
+report each case individually, while keeping the test configuration as the
+only place that test cases are listed, run the test cases with
+`run_test_cases` from `test/shared_utils/case_runner.py` in a single tagged
+test cell:
+
+```python
+import sys
+
+sys.path.append('../shared_utils')
+from case_runner import run_test_cases
+
+
+def run_test(test_name):
+    # Check the result of one test case, raising an exception if it fails.
+    ...
+
+
+run_test_cases(test_cases, run_test)
+```
+
+`run_test_cases` calls `run_test` with the name of each test case. All the test
+cases are run, even if some of them fail, and the cell fails at the end if any
+of them failed. Each test case is reported as a separate test, named after the
+test case, so adding a test case to the configuration is enough for it to be
+tested and reported. A test case is reported as skipped if it prints a skip
+message. To have Harmony run the requests in parallel, submit all of them in a
+setup cell first, and wait for each job in `run_test` (see, e.g.,
+`test/hga/HGA_Regression.ipynb`). The suite's image must include the
+`shared_utils` directory (see `test/shared_utils/README.md`).
+
 Notebooks without any `test` tagged cells are reported as a single test, which
 is the previous behaviour. See `test/harmony-regression/HarmonyRegression.ipynb`
 for an example of a notebook with tagged test cells.

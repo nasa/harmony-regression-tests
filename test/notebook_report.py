@@ -13,6 +13,10 @@ A test is:
 * not run - if the cell was never executed, e.g., due to a setup cell failure.
 * passed - otherwise.
 
+A cell that runs several test cases with ``run_test_cases`` (from
+``shared_utils/case_runner.py``) is reported as one test per test case, named
+after the test case, using the results attached to the cell's output.
+
 Untagged cells are treated as setup. If one of them fails, an extra failed
 test is reported for it. Notebooks without any ``test`` tagged cells are
 reported as a single test, which preserves the previous whole-notebook result.
@@ -37,6 +41,8 @@ from xml.etree.ElementTree import Element, ElementTree, SubElement, indent
 
 TEST_TAG = 'test'
 PAPERMILL_ERROR_TAG = 'papermill-error-cell-tag'
+# Keep in sync with test/shared_utils/case_runner.py.
+TEST_RESULTS_MIME_TYPE = 'application/vnd.harmony-regression-tests.test-results+json'
 SKIP_PATTERN = re.compile(r'\bskip|not configured', re.IGNORECASE)
 ANSI_PATTERN = re.compile(r'\x1b\[[0-9;]*[A-Za-z]')
 # Characters that are not permitted in XML 1.0 documents.
@@ -76,41 +82,79 @@ def get_heading(cell: dict) -> str | None:
     return None
 
 
+def get_test_result(error: dict | None, output: str, duration: float) -> dict:
+    """Determine the status of a test that ran, from its error and output."""
+    result = {
+        'status': PASSED,
+        'duration': duration,
+        'message': '',
+        'details': '',
+        'output': output,
+    }
+
+    if error:
+        result['status'] = FAILED
+        result['message'] = clean_text(f'{error["ename"]}: {error["evalue"]}')
+        result['details'] = clean_text('\n'.join(error.get('traceback', [])))
+    elif SKIP_PATTERN.search(output):
+        result['status'] = SKIPPED
+        result['message'] = output.strip().splitlines()[-1]
+
+    return result
+
+
 def get_cell_result(cell: dict) -> dict:
     """Determine the status of a single code cell from papermill metadata."""
     papermill_metadata = cell.get('metadata', {}).get('papermill', {})
     outputs = cell.get('outputs', [])
     errors = [output for output in outputs if output.get('output_type') == 'error']
-    stream_text = ''.join(
-        join_text(output.get('text', ''))
-        for output in outputs
-        if output.get('output_type') == 'stream'
+    stream_text = clean_text(
+        ''.join(
+            join_text(output.get('text', ''))
+            for output in outputs
+            if output.get('output_type') == 'stream'
+        )
+    )
+    result = get_test_result(
+        errors[0] if errors else None,
+        stream_text,
+        papermill_metadata.get('duration') or 0,
     )
 
-    result = {
-        'duration': papermill_metadata.get('duration') or 0,
-        'message': '',
-        'details': '',
-    }
-
     if errors:
-        result['status'] = FAILED
-        result['message'] = clean_text(f'{errors[0]["ename"]}: {errors[0]["evalue"]}')
-        result['details'] = clean_text('\n'.join(errors[0].get('traceback', [])))
-    elif papermill_metadata.get('exception') is True:
+        return result
+
+    if papermill_metadata.get('exception') is True:
         result['status'] = FAILED
         result['message'] = 'Cell execution failed without an error output.'
     elif papermill_metadata.get('status') != 'completed':
         result['status'] = NOT_RUN
         result['message'] = 'Not run: notebook execution stopped before this test.'
-    elif SKIP_PATTERN.search(stream_text):
-        result['status'] = SKIPPED
-        result['message'] = clean_text(stream_text.strip().splitlines()[-1])
-    else:
-        result['status'] = PASSED
 
-    result['output'] = clean_text(stream_text)
     return result
+
+
+def get_test_case_results(cell: dict) -> list[tuple[str, dict]] | None:
+    """Return the (name, result) of each test case run in a cell by
+    run_test_cases, or None if the cell did not call run_test_cases.
+    """
+    for output in cell.get('outputs', []):
+        data = output.get('data', {}).get(TEST_RESULTS_MIME_TYPE)
+        if data is not None:
+            # Notebook JSON normally stores JSON output as an object.
+            data = json.loads(data) if isinstance(data, str) else data
+            return [
+                (
+                    test['name'],
+                    get_test_result(
+                        test.get('error'),
+                        clean_text(test.get('output', '')),
+                        test.get('duration') or 0,
+                    ),
+                )
+                for test in data['tests']
+            ]
+    return None
 
 
 def collect_results(notebook: dict, notebook_name: str) -> list[dict]:
@@ -131,23 +175,29 @@ def collect_results(notebook: dict, notebook_name: str) -> list[dict]:
         if cell.get('cell_type') != 'code':
             continue
 
-        is_test = TEST_TAG in get_tags(cell)
-        test_cells_found = test_cells_found or is_test
-        result = get_cell_result(cell)
+        cell_results = get_test_case_results(cell)
+        if cell_results is not None:
+            test_cells_found = True
+        else:
+            is_test = TEST_TAG in get_tags(cell)
+            test_cells_found = test_cells_found or is_test
+            result = get_cell_result(cell)
 
-        if not is_test and result['status'] != FAILED:
-            continue
+            if not is_test and result['status'] != FAILED:
+                continue
 
-        title = heading or f'Cell {index}'
-        if not is_test:
-            title = f'Setup: {title} (cell {index})'
+            title = heading or f'Cell {index}'
+            if not is_test:
+                title = f'Setup: {title} (cell {index})'
+            cell_results = [(title, result)]
 
-        # Ensure test titles are unique within the suite.
-        titles_seen[title] = titles_seen.get(title, 0) + 1
-        if titles_seen[title] > 1:
-            title = f'{title} ({titles_seen[title]})'
+        for title, result in cell_results:
+            # Ensure test titles are unique within the suite.
+            titles_seen[title] = titles_seen.get(title, 0) + 1
+            if titles_seen[title] > 1:
+                title = f'{title} ({titles_seen[title]})'
 
-        results.append({'title': title, 'cell_index': index, **result})
+            results.append({'title': title, 'cell_index': index, **result})
 
     if not test_cells_found:
         # Report the whole notebook as a single test, retaining any failure.

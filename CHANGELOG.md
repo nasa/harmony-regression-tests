@@ -5,6 +5,55 @@ versioning. Rather than a static releases, this repository contains of a number
 of regression tests that are each semi-independent. This CHANGELOG file should be used
 to document pull requests to this repository.
 
+## 2026-12-08 ([#354](https://github.com/nasa/harmony-regression-tests/pull/354))
+
+### Changed
+
+- Turned on per-test reporting for all the remaining test suites: test cells
+  are tagged with `test` and `raises-exception`, so that all the tests in a
+  suite run, and are reported individually, even if one of them fails. Tests
+  that are not configured for an environment now print a skip message, and
+  headings have been added or renamed so that each test has a unique name.
+- Only tagged the test cells, in: casper (v1.2.1),
+  giovanni-averaging-service (v1.1.8), giovanni-time-series-adapter (v1.1.9),
+  harmony-flow (v0.1.2), harmony (v0.2.3), hoss (v1.1.7), hybig (v0.0.22),
+  nsidc-icesat2 (v2.0.6), nsidc-smap (v1.4.7), podaac-l2-subsetter (v1.0.3),
+  regridder (v1.3.3), sambah (v1.0.10), swath-projector (v1.1.2),
+  trajectory-subsetter (v1.0.3) and variable-subsetter (v0.1.12).
+  - casper: the L2 conversion test prints a skip message in production.
+  - giovanni-averaging-service: each of the two tests submits its request and
+    checks the result in one cell, under the test's heading.
+  - giovanni-time-series-adapter: the request and the check of its result are
+    a single test.
+  - hybig: the polar projection test no longer prints the name of the previous
+    test's granule, and the OPERA DSWx empty granule test prints a skip message
+    when not configured.
+  - nsidc-smap: renamed the "Run Tests" heading to "Single output file tests".
+- Test suites that loop over a list of test cases in their configuration now
+  run them with `run_test_cases`, from the new `shared_utils/case_runner.py`,
+  in a single test cell. `notebook_report.py` reports each test case as a
+  separate test, named after the test case, so adding a test case to the
+  configuration is enough for it to be tested and reported. All the requests
+  are submitted first, so that Harmony runs them in parallel:
+  - hga (v1.0.4): one test per test case.
+  - net2cog (v0.7.4): one test per collection.
+  - nisar-py (v0.0.12): one test per test case. The test cases are keyed by
+    test name, which is also added to the job labels. The image now includes
+    `shared_utils`.
+  - satellite-in-situ-matchup (v1.0.1): one test per observation. The request
+    without a bounding box test prints a skip message when not configured.
+  - smap-l2-gridder (v1.1.4): one test per collection.
+- Split the cells that ran several tests into one test cell per test case:
+  - geoloco (v1.0.7): one test per collection (MOD021KM, MOD35_L2, MOD08_D3).
+    The results files are removed in a final cell.
+  - imagenator (v0.0.8): the MUR25 environment setup is separated from the
+    MUR25 analysed_sst test, and the polar reprojection test has its own
+    heading.
+  - opera-rtc-s1-browse (v0.0.5): the client set up is separated from the test,
+    and headings were added.
+  - subset-band-name (v0.0.7): each test asserts its own result, replacing the
+    final pass/fail cell.
+
 ## 2026-12-01 ([#349](https://github.com/nasa/harmony-regression-tests/pull/349))
 
 ### Changed
