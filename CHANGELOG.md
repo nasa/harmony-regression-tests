@@ -5,7 +5,7 @@ versioning. Rather than a static releases, this repository contains of a number
 of regression tests that are each semi-independent. This CHANGELOG file should be used
 to document pull requests to this repository.
 
-## 2026-12-15 ([#XXX](https://github.com/nasa/harmony-regression-tests/pull/XXX))
+## 2026-12-15 ([#356](https://github.com/nasa/harmony-regression-tests/pull/356))
 
 ### Changed
 
