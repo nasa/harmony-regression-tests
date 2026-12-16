@@ -5,6 +5,16 @@ versioning. Rather than a static releases, this repository contains of a number
 of regression tests that are each semi-independent. This CHANGELOG file should be used
 to document pull requests to this repository.
 
+## 2026-12-15 ([#356](https://github.com/nasa/harmony-regression-tests/pull/356))
+
+### Changed
+
+- `script/compute-regression-image-tag.sh`: when `SERVICE_IMAGE_TAG_JSON` is
+  set, it is used as the map of service names to deployed versions, and the
+  Harmony host URL and `SECRET_HARMONY_TOKEN` are no longer required. This
+  allows callers that build the map themselves, such as the Harmony deployer,
+  to compute the regression image tag without querying Harmony.
+
 ## 2026-12-08 ([#354](https://github.com/nasa/harmony-regression-tests/pull/354))
 
 ### Changed
