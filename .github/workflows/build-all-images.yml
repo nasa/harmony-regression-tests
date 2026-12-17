@@ -94,6 +94,7 @@ jobs:
           -
             image: "nisar-py"
             notebook: "nisar-py_Regression.ipynb"
+            shared-utils: "true"
           -
             image: "casper"
             notebook: "CASPER_Regression.ipynb"
