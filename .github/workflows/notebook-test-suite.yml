@@ -56,6 +56,7 @@ on:
           ## with 1 or more regression tests via the services_tests_config_[env].json files.
           - batchee
           - casper
+          - compositor
           - geoloco
           - giovanni-averaging-service-adapter
           - giovanni-time-series-adapter
@@ -98,6 +99,7 @@ on:
       - all
       - batchee
       - casper
+      - compositor
       - geoloco
       - giovanni-averaging-service-adapter
       - giovanni-time-series-adapter

@@ -106,6 +106,10 @@ jobs:
           -
             image: "harmony-flow"
             notebook: "harmony-flow_Regression.ipynb"
+          -
+            image: "compositor"
+            notebook: "Compositor_Regression.ipynb"
+            dockerfile: "pip.Dockerfile"
 
 
     uses: ./.github/workflows/build-target-image.yml

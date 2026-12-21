@@ -5,6 +5,13 @@ versioning. Rather than a static releases, this repository contains of a number
 of regression tests that are each semi-independent. This CHANGELOG file should be used
 to document pull requests to this repository.
 
+## 2026-12-21 ([#358](https://github.com/nasa/harmony-regression-tests/pull/358))
+
+### Added
+
+- compositor (v1.0.0): Adds regression tests for MISR DHR natural-color
+  RGB and OPERA RTC-S1 dual-polarization RGBA compositing.
+
 ## 2026-12-17 ([#353](https://github.com/nasa/harmony-regression-tests/pull/353))
 
 ### Changed

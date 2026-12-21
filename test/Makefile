@@ -114,6 +114,10 @@ harmony-flow-image: Dockerfile harmony-flow/environment.yaml
 	docker build -t ghcr.io/nasa/regression-tests-harmony-flow:latest -f ./Dockerfile \
 	--build-arg notebook=harmony-flow_Regression.ipynb --build-arg sub_dir=harmony-flow .
 
+compositor-image: pip.Dockerfile compositor/requirements.txt
+	docker build -t ghcr.io/nasa/regression-tests-compositor:latest -f ./pip.Dockerfile \
+	--build-arg notebook=Compositor_Regression.ipynb --build-arg sub_dir=compositor .
+
 images: harmony-image \
 	harmony-regression-image \
 	hga-image \
@@ -138,4 +142,5 @@ images: harmony-image \
 	nisar-py-image \
 	casper-image \
 	podaac-l2-subsetter-image \
-	harmony-flow-image
+	harmony-flow-image \
+	compositor-image
