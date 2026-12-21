@@ -29,6 +29,7 @@ on:
         options:
           - all
           - casper
+          - compositor
           - geoloco
           - giovanni-averaging-service
           - giovanni-time-series-adapter
