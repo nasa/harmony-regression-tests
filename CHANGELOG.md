@@ -9,9 +9,9 @@ to document pull requests to this repository.
 
 ### Changed
 
-- Modified test set with V1.3.0 earthdata hashdiff. This involved updating the version in the environment.yaml file and updating smap_utils.py to use wildcards in the exclusion checks. 
-- Some of the h5 and nc4 reference files were also updated. 
-- Removed the prefix variable for a test in the nsidc-smap_Regression.ipynb notebook. 
+- Modified test set with V1.3.0 earthdata hashdiff. This involved updating the version in the environment.yaml file and updating smap_utils.py to use wildcards in the exclusion checks.
+- Some of the h5 and nc4 reference files were also updated.
+- Removed the prefix variable for a test in the nsidc-smap_Regression.ipynb notebook.
 
 ## 2026-12-17 ([#353](https://github.com/nasa/harmony-regression-tests/pull/353))
 
