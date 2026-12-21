@@ -13,6 +13,24 @@ to document pull requests to this repository.
 - Some of the h5 and nc4 reference files were also updated. 
 - Removed the prefix variable for a test in the nsidc-smap_Regression.ipynb notebook. 
 
+## 2026-12-17 ([#353](https://github.com/nasa/harmony-regression-tests/pull/353))
+
+### Changed
+
+- smap-l2-gridder (v1.1.5)
+  - Enabled the `smap-l2-gridder` regression tests in production.
+
+## 2026-12-15 ([#356](https://github.com/nasa/harmony-regression-tests/pull/356))
+
+### Changed
+
+- `script/compute-regression-image-tag.sh`: when `SERVICE_IMAGE_TAG_JSON` is
+  set, it is used as the map of service names to deployed versions, and the
+  Harmony host URL and `SECRET_HARMONY_TOKEN` are no longer required. This
+  allows callers that build the map themselves, such as the Harmony deployer,
+  to compute the regression image tag without querying Harmony.
+
+
 ## 2026-12-08 ([#354](https://github.com/nasa/harmony-regression-tests/pull/354))
 
 ### Changed

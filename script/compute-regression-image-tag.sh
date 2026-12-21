@@ -2,7 +2,8 @@
 
 ## Compute a deterministic regression test image tag for a suite by combining
 ## service names from services_tested.txt with the deployed service versions
-## from Harmony's /service-image-tag endpoint.
+## from Harmony's /service-image-tag endpoint, or from SERVICE_IMAGE_TAG_JSON
+## when it is set.
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
@@ -51,9 +52,12 @@ prefetch_service_image_tags() {
   export SERVICE_IMAGE_TAG_JSON
 }
 
+## When SERVICE_IMAGE_TAG_JSON is set it is used as the map of service names to
+## deployed versions, and harmony_host_url and SECRET_HARMONY_TOKEN are not
+## needed (e.g. the Harmony deployer, which builds the map itself).
 compute_regression_image_tag() {
   local suite_name="$1"
-  local harmony_host_url="$2"
+  local harmony_host_url="${2:-}"
   local services_file="$SCRIPT_DIR/../test/$suite_name/services_tested.txt"
   local service_tag_url
   local service_tags_json
@@ -65,21 +69,22 @@ compute_regression_image_tag() {
     return 1
   fi
 
-  service_tag_url=$(service_image_tag_url_for_host "$harmony_host_url") || return 1
-
   if ! command -v jq >/dev/null 2>&1; then
     echo "jq is required but not found in PATH" >&2
     return 1
   fi
 
-  if [[ -z "${SECRET_HARMONY_TOKEN:-}" ]]; then
-    echo "SECRET_HARMONY_TOKEN must be set" >&2
-    return 1
-  fi
-
   if [[ -n "${SERVICE_IMAGE_TAG_JSON:-}" ]]; then
+    service_tag_url="SERVICE_IMAGE_TAG_JSON"
     service_tags_json="$SERVICE_IMAGE_TAG_JSON"
   else
+    service_tag_url=$(service_image_tag_url_for_host "$harmony_host_url") || return 1
+
+    if [[ -z "${SECRET_HARMONY_TOKEN:-}" ]]; then
+      echo "SECRET_HARMONY_TOKEN must be set" >&2
+      return 1
+    fi
+
     service_tags_json=$(curl --fail --silent --show-error \
       -H "Authorization: Bearer $SECRET_HARMONY_TOKEN" \
       "$service_tag_url")
