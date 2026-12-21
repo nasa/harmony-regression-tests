@@ -9,6 +9,7 @@ from earthdata_hashdiff import (
 )
 from pathlib import Path
 
+
 def file_for_variable(directory: Path, glob: str) -> Path:
     """Return a Path to the matching single file.
 
