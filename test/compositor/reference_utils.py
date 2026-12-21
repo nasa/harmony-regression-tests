@@ -93,6 +93,7 @@ def _group_hash(group):
 def create_reference_hashes(input_file):
     result = {}
     with h5py.File(input_file, "r") as file_handle:
+
         def visit(group, group_path="/"):
             result[group_path] = _group_hash(group)
             for name in sorted(group.keys()):
