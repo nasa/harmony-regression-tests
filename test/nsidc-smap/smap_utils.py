@@ -9,7 +9,6 @@ from earthdata_hashdiff import (
 )
 from pathlib import Path
 
-
 def file_for_variable(directory: Path, glob: str) -> Path:
     """Return a Path to the matching single file.
 
@@ -39,11 +38,10 @@ def exclusions_by_extension(ext: str) -> dict:
     """Returns the exclusion dictionary for comparison based on the extension."""
 
     geotiff_exclusions = {}
+
     nc4_and_h5_exclusions = {
         "skipped_metadata_attributes": {
-            "build_dmrpp_metadata.invocation",
-            "build_dmrpp_metadata.configuration",
-            "Processing Parameters",
+            "build_dmrpp_metadata.*",
         }
     }
 
@@ -109,8 +107,6 @@ def _generate_reference_files(test_config: dict, in_dir: Path, out_dir: Path):
                 str(in_fn),
                 str(out_fn),
                 skipped_metadata_attributes={
-                    "build_dmrpp_metadata.invocation",
-                    "build_dmrpp_metadata.configuration",
-                    "Processing Parameters",
+                    "build_dmrpp_metadata.*",
                 },
             )
