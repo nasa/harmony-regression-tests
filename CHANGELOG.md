@@ -15,6 +15,13 @@ to document pull requests to this repository.
 - Added Compositor Docker build support, GitHub Actions integration,
   and Harmony SIT and UAT regression test configuration.
 
+## 2026-12-17 ([#353](https://github.com/nasa/harmony-regression-tests/pull/353))
+
+### Changed
+
+- smap-l2-gridder (v1.1.5)
+  - Enabled the `smap-l2-gridder` regression tests in production.
+
 ## 2026-12-15 ([#356](https://github.com/nasa/harmony-regression-tests/pull/356))
 
 ### Changed
