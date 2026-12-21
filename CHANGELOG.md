@@ -9,7 +9,7 @@ to document pull requests to this repository.
 
 ### Changed
 
-- smap-l2-gridder (v1.1.4)
+- smap-l2-gridder (v1.1.5)
   - Enabled the `smap-l2-gridder` regression tests in production.
 
 ## 2026-12-15 ([#356](https://github.com/nasa/harmony-regression-tests/pull/356))
