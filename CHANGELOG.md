@@ -9,11 +9,8 @@ to document pull requests to this repository.
 
 ### Added
 
-- compositor (v1.0.0): added regression tests for MISR DHR natural-color
-  RGB and OPERA RTC-S1 dual-polarization RGBA compositing, including
-  reference comparisons using `earthdata-hashdiff` and request labels.
-- Added Compositor Docker build support, GitHub Actions integration,
-  and Harmony SIT and UAT regression test configuration.
+- compositor (v1.0.0): Adds regression tests for MISR DHR natural-color
+  RGB and OPERA RTC-S1 dual-polarization RGBA compositing.
 
 ## 2026-12-17 ([#353](https://github.com/nasa/harmony-regression-tests/pull/353))
 
