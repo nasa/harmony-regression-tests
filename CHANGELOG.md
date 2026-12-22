@@ -13,6 +13,11 @@ to document pull requests to this repository.
 - Add `hybig` to `nisar-py` and `opera-rtc-s1-browse`, `swath-projector` to `imagenator`
   services_tested.txt.
 
+## 2026-12-18 ([#357](https://github.com/nasa/harmony-regression-tests/pull/357))
+
+### Changed
+
+- Updated reference files for SAMBAH and CASPER to match output after concise update.
 ## 2026-12-21 ([#358](https://github.com/nasa/harmony-regression-tests/pull/358))
 
 ### Added
