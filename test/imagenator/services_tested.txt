@@ -1,1 +1,1 @@
-filtering,hybig,net2cog
+filtering,hybig,net2cog,swath-projector

@@ -3,7 +3,7 @@
   "batchee": "sambah",
   "filtering": "imagenator",
   "geoloco": "geoloco",
-  "giovanni-averaging-service-adapter": "giovanni-averaging-service",
+  "giovanni-averaging-services-adapter": "giovanni-averaging-service",
   "giovanni-time-series-adapter": "giovanni-time-series-adapter",
   "harmony-regridder": "regridder",
   "harmony-service-example": "harmony-regression",

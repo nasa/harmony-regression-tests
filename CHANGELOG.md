@@ -5,6 +5,14 @@ versioning. Rather than a static releases, this repository contains of a number
 of regression tests that are each semi-independent. This CHANGELOG file should be used
 to document pull requests to this repository.
 
+## 2026-12-22 ([#359](https://github.com/nasa/harmony-regression-tests/pull/359))
+
+### Changed
+
+- Fix typo of giovanni-averaging-services-adapter in services_tests_config_*.json.
+- Add `hybig` to `nisar-py` and `opera-rtc-s1-browse`, `swath-projector` to `imagenator`
+  services_tested.txt.
+
 ## 2026-12-21 ([#358](https://github.com/nasa/harmony-regression-tests/pull/358))
 
 ### Added
