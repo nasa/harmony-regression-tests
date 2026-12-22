@@ -10,6 +10,19 @@ to document pull requests to this repository.
 ### Changed
 
 - Updated reference files for SAMBAH and CASPER to match output after concise update.
+## 2026-12-21 ([#358](https://github.com/nasa/harmony-regression-tests/pull/358))
+
+### Added
+
+- compositor (v1.0.0): Adds regression tests for MISR DHR natural-color
+  RGB and OPERA RTC-S1 dual-polarization RGBA compositing.
+
+## 2026-12-17 ([#353](https://github.com/nasa/harmony-regression-tests/pull/353))
+
+### Changed
+
+- smap-l2-gridder (v1.1.5)
+  - Enabled the `smap-l2-gridder` regression tests in production.
 
 ## 2026-12-15 ([#356](https://github.com/nasa/harmony-regression-tests/pull/356))
 
