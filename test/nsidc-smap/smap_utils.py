@@ -42,6 +42,7 @@ def exclusions_by_extension(ext: str) -> dict:
 
     nc4_and_h5_exclusions = {
         "skipped_metadata_attributes": {
+            "Processing Parameters",
             "build_dmrpp_metadata.*",
         }
     }
@@ -108,6 +109,7 @@ def _generate_reference_files(test_config: dict, in_dir: Path, out_dir: Path):
                 str(in_fn),
                 str(out_fn),
                 skipped_metadata_attributes={
+                    "Processing Parameters",
                     "build_dmrpp_metadata.*",
                 },
             )

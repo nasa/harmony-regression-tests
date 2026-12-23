@@ -9,8 +9,7 @@ create_nc4_hash_file(
     '/path/to/netCDF4/or/HDF5/file.nc4',
     '/path/to/JSON/output/location.json',
     skipped_metadata_attributes = {
-        'build_dmrpp_metadata.invocation',
-        'build_dmrpp_metadata.configuration',
+        'build_dmrpp_metadata.*',
         'Processing Parameters',
     }
 )
